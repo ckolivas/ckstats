@@ -14,11 +14,11 @@ import {
   Brush,
 } from 'recharts';
 
-import { PoolStats } from '../lib/entities/PoolStats';
 import { ISOUnit, findISOUnit } from '../utils/helpers';
+import type { PoolStatsHistoryPoint } from '../utils/statsHistory';
 
 interface PoolStatsChartProps {
-  data: PoolStats[];
+  data: PoolStatsHistoryPoint[];
 }
 
 export default function PoolStatsChart({ data }: PoolStatsChartProps) {
@@ -173,7 +173,7 @@ export default function PoolStatsChart({ data }: PoolStatsChartProps) {
   }));
 
   const hashrateTooltipFormatter = (value: number, name: string) => [
-    `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${hashrateUnit.iso}H/s`,
+    `${value.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${hashrateUnit.iso}H/s`,
     name,
   ];
 

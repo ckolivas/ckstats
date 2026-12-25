@@ -2,10 +2,16 @@
 
 import React, { useState } from 'react';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
 import { Worker } from '../lib/entities/Worker';
-import { formatHashrate, formatNumber, formatTimeAgo } from '../utils/helpers';
+import { formatHashrate, formatNumber } from '../utils/helpers';
+
+const TimeAgo = dynamic(() => import('./TimeAgo'), {
+  ssr: false,
+  loading: () => <>&hellip;</>,
+});
 
 interface WorkersTableProps {
   workers: Worker[];
@@ -129,7 +135,9 @@ const WorkersTable: React.FC<WorkersTableProps> = ({ workers, address }) => {
                 </td>
                 <td>{formatNumber(worker.bestShare)}</td>
                 <td>{formatNumber(worker.bestEver)}</td>
-                <td>{formatTimeAgo(worker.lastUpdate)}</td>
+                <td>
+                  <TimeAgo date={worker.lastUpdate} />
+                </td>
               </tr>
             ))}
           </tbody>

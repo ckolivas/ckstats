@@ -36,6 +36,13 @@ describe('Helper Functions', () => {
       expect(formatHashrate('1010000000000')).toBe('1.01 TH/s');
       expect(formatHashrate('1100000000000')).toBe('1.1 TH/s');
     });
+
+    it('does not depend on the runtime locale', () => {
+      const spy = jest.spyOn(Number.prototype, 'toLocaleString');
+      formatHashrate('1010000000000');
+      expect(spy.mock.calls[0][0]).toBe('en-US');
+      spy.mockRestore();
+    });
   });
 
   describe('convertHashrate', () => {

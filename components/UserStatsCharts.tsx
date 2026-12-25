@@ -14,8 +14,10 @@ import {
   Brush,
 } from 'recharts';
 
-import { UserStats } from '../lib/entities/UserStats';
-import { WorkerStats } from '../lib/entities/WorkerStats';
+import type {
+  UserStatsHistoryPoint,
+  WorkerStatsHistoryPoint,
+} from '../utils/statsHistory';
 
 // Add this function at the top of the file, outside the component
 function getHashrateUnit(maxHashrate: number): [string, number] {
@@ -28,7 +30,7 @@ function getHashrateUnit(maxHashrate: number): [string, number] {
 }
 
 interface UserStatsChartsProps {
-  userStats: (UserStats | WorkerStats)[];
+  userStats: (UserStatsHistoryPoint | WorkerStatsHistoryPoint)[];
 }
 
 export default function UserStatsCharts({ userStats }: UserStatsChartsProps) {
@@ -80,7 +82,7 @@ export default function UserStatsCharts({ userStats }: UserStatsChartsProps) {
   };
 
   const hashrateTooltipFormatter = (value: number, name: string) => [
-    `${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${hashrateUnit}`,
+    `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${hashrateUnit}`,
     name,
   ];
 

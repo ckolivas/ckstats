@@ -1,18 +1,15 @@
 export const revalidate = 60;
 
-import PoolStatsChart from '../components/PoolStatsChart';
 import PoolStatsDisplay from '../components/PoolStatsDisplay';
+import PoolStatsHistory from '../components/PoolStatsHistory';
 import TopUserDifficulties from '../components/TopUserDifficulties';
 import TopUserHashrates from '../components/TopUserHashrates';
-import { getLatestPoolStats, getHistoricalPoolStats } from '../lib/api';
+import { getLatestPoolStats, getPoolStatsDayAgo } from '../lib/api';
 import { serializeData } from '../utils/helpers';
 
 export default async function Home() {
   try {
-    const [latestStatsORM, historicalStatsORM] = await Promise.all([
-      getLatestPoolStats(),
-      getHistoricalPoolStats(),
-    ]);
+    const latestStatsORM = await getLatestPoolStats();
 
     if (!latestStatsORM) {
       return (
@@ -23,19 +20,14 @@ export default async function Home() {
     }
 
     const latestStats = serializeData(latestStatsORM);
-    const historicalStats = serializeData(historicalStatsORM);
+    const pastStats = serializeData(
+      await getPoolStatsDayAgo(latestStatsORM.timestamp)
+    );
 
     return (
       <main className="container mx-auto p-4">
-        <PoolStatsDisplay
-          stats={latestStats}
-          historicalStats={historicalStats}
-        />
-        {historicalStats && historicalStats.length > 0 ? (
-          <PoolStatsChart data={historicalStats} />
-        ) : (
-          <p>Historical data is not available.</p>
-        )}
+        <PoolStatsDisplay stats={latestStats} pastStats={pastStats} />
+        <PoolStatsHistory />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
           <TopUserDifficulties />
           <TopUserHashrates />

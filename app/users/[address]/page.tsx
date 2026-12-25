@@ -4,11 +4,11 @@ import { notFound } from 'next/navigation';
 
 import PrivacyToggle from '../../../components/PrivacyToggle';
 import UserResetButton from '../../../components/UserResetButton';
-import UserStatsCharts from '../../../components/UserStatsCharts';
+import UserStatsHistory from '../../../components/UserStatsHistory';
 import WorkersTable from '../../../components/WorkersTable';
 import {
   getUserWithWorkersAndStats,
-  getUserHistoricalStats,
+  getUserStatsDayAgo,
   getLatestPoolStats,
   getNetworkDifficulty,
 } from '../../../lib/api';
@@ -24,13 +24,11 @@ import {
 
 export default async function UserPage({ params }) {
   const awaitedParams = await params;
-  const [userORM, statsORM, historicalStatsORM, networkDifficulty] =
-    await Promise.all([
-      getUserWithWorkersAndStats(awaitedParams.address),
-      getLatestPoolStats(),
-      getUserHistoricalStats(awaitedParams.address),
-      getNetworkDifficulty(),
-    ]);
+  const [userORM, statsORM, networkDifficulty] = await Promise.all([
+    getUserWithWorkersAndStats(awaitedParams.address),
+    getLatestPoolStats(),
+    getNetworkDifficulty(),
+  ]);
 
   if (!userORM) {
     notFound();
@@ -38,7 +36,6 @@ export default async function UserPage({ params }) {
 
   const user = serializeData(userORM);
   const stats = serializeData(statsORM);
-  const historicalStats = serializeData(historicalStatsORM);
 
   if (user.isActive === false) {
     return (
@@ -75,14 +72,16 @@ export default async function UserPage({ params }) {
   }
 
   const latestStats = user.stats[0]; // Assuming stats are ordered by timestamp desc
+  const pastStats = await getUserStatsDayAgo(
+    userORM.address,
+    userORM.stats[0].timestamp
+  );
 
   const renderPercentageChange = (key: string) => {
-    if (historicalStats.length < 120) return 'N/A';
+    if (!pastStats) return 'N/A';
 
     const currentValue = Number(latestStats[key]);
-    const pastValue = Number(
-      historicalStats[historicalStats.length - 120][key]
-    );
+    const pastValue = Number(pastStats[key]);
 
     const change = calculatePercentageChange(currentValue, pastValue);
     const color = getPercentageChangeColor(change);
@@ -229,7 +228,7 @@ export default async function UserPage({ params }) {
         </div>
       </div>
 
-      <UserStatsCharts userStats={historicalStats} />
+      <UserStatsHistory address={user.address} />
       <WorkersTable workers={user.workers} address={awaitedParams.address} />
     </div>
   );

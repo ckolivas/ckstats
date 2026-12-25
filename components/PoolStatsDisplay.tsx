@@ -9,7 +9,6 @@ import { PoolStats } from '../lib/entities/PoolStats';
 import {
   formatNumber,
   formatHashrate,
-  formatTimeAgo,
   formatDuration,
   calculatePercentageChange,
   getPercentageChangeColor,
@@ -20,14 +19,18 @@ import {
 const CountdownTimer = dynamic(() => import('./CountdownTimer'), {
   ssr: false,
 });
+const TimeAgo = dynamic(() => import('./TimeAgo'), {
+  ssr: false,
+  loading: () => <>&hellip;</>,
+});
 
 interface PoolStatsDisplayProps {
   stats: PoolStats;
-  historicalStats: PoolStats[];
+  pastStats: PoolStats | null;
 }
 export default function PoolStatsDisplay({
   stats,
-  historicalStats,
+  pastStats,
 }: PoolStatsDisplayProps) {
   // Helper function to format values
   const formatValue = (key: string, value: any): string => {
@@ -88,12 +91,10 @@ export default function PoolStatsDisplay({
   };
 
   const renderPercentageChange = (key: string) => {
-    if (historicalStats.length < 120) return 'N/A';
+    if (!pastStats) return 'N/A';
 
     const currentValue = Number(stats[key]);
-    const pastValue = Number(
-      historicalStats[historicalStats.length - 120][key]
-    );
+    const pastValue = Number(pastStats[key]);
 
     const change = calculatePercentageChange(currentValue, pastValue);
     const color = getPercentageChangeColor(change);
@@ -127,7 +128,7 @@ export default function PoolStatsDisplay({
               <div className="stat">
                 <div className="stat-title">Last Update</div>
                 <div className="stat-value text-2xl">
-                  {formatTimeAgo(stats.timestamp)}
+                  <TimeAgo date={stats.timestamp} />
                 </div>
               </div>
               <div className="stat">

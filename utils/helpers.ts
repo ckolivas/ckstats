@@ -36,7 +36,7 @@ export function formatNumber(num: number | bigint | string): string {
     }
   }
 
-  return num.toLocaleString();
+  return typeof num === 'string' ? num : num.toLocaleString('en-US');
 }
 
 /**
@@ -50,11 +50,11 @@ export function formatHashrate(num: string | bigint | number): string {
   
   for (const unit of isoUnits) {
     if (absNum >= unit.threshold) {
-      return (numberValue / unit.threshold).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' '+unit.iso+'H/s';
+      return (numberValue / unit.threshold).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' '+unit.iso+'H/s';
     }
   }
 
-  return numberValue.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' H/s';
+  return numberValue.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' H/s';
 }
 
 /**

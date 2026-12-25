@@ -1,4 +1,5 @@
 import NodeCache from 'node-cache';
+import type { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 
 import { CKPoolAPI, CKPoolError, CKPoolErrorCode } from './ckpool';
 import { getDb } from './db';
@@ -7,6 +8,7 @@ import { User } from './entities/User';
 import { UserStats } from './entities/UserStats';
 import { Worker } from './entities/Worker';
 import { convertHashrate } from '../utils/helpers';
+import { dayAgoWindow, findStatsDayAgo } from '../utils/statsHistory';
 
 const HISTORICAL_DATA_POINTS = 5760;
 
@@ -209,6 +211,44 @@ export async function getWorkerWithStats(
   }
 
   return worker;
+}
+
+/**
+ * Run a stats query for the row closest to 24 hours before the latest one.
+ *
+ * @param query - stats query with the alias 'stat'
+ * @param latest - timestamp of the latest stats row
+ * @returns the closest row, or null if there is none within an hour of that time
+ */
+async function getStatsDayAgo<T extends ObjectLiteral & { timestamp: Date }>(
+  query: SelectQueryBuilder<T>,
+  latest: Date
+): Promise<T | null> {
+  const { from, to } = dayAgoWindow(latest);
+  const rows = await query
+    .andWhere('stat.timestamp BETWEEN :from AND :to', { from, to })
+    .getMany();
+
+  return findStatsDayAgo(rows, latest);
+}
+
+export async function getPoolStatsDayAgo(latest: Date) {
+  const db = await getDb();
+  return getStatsDayAgo(
+    db.getRepository(PoolStats).createQueryBuilder('stat'),
+    latest
+  );
+}
+
+export async function getUserStatsDayAgo(address: string, latest: Date) {
+  const db = await getDb();
+  return getStatsDayAgo(
+    db
+      .getRepository(UserStats)
+      .createQueryBuilder('stat')
+      .where('stat.userAddress = :address', { address }),
+    latest
+  );
 }
 
 /**

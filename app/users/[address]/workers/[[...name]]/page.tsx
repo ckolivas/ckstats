@@ -3,7 +3,7 @@ export const revalidate = 60;
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import UserStatsCharts from '../../../../../components/UserStatsCharts';
+import UserStatsHistory from '../../../../../components/UserStatsHistory';
 import { getWorkerWithStats } from '../../../../../lib/api';
 import {
   formatHashrate,
@@ -12,6 +12,7 @@ import {
   getPercentageChangeColor,
   serializeData,
 } from '../../../../../utils/helpers';
+import { findStatsDayAgo } from '../../../../../utils/statsHistory';
 
 export default async function WorkerPage({ params }) {
   const awaitedParams = await params;
@@ -30,11 +31,16 @@ export default async function WorkerPage({ params }) {
     notFound();
   }
 
+  const pastStats = findStatsDayAgo(
+    workerORM.stats,
+    workerORM.stats[0].timestamp
+  );
+
   const renderPercentageChange = (key: string) => {
-    if (worker.stats.length < 120) return 'N/A';
+    if (!pastStats) return 'N/A';
 
     const currentValue = Number(latestStats[key]);
-    const pastValue = Number(worker.stats[worker.stats.length - 120][key]);
+    const pastValue = Number(pastStats[key]);
 
     const change = calculatePercentageChange(currentValue, pastValue);
     const color = getPercentageChangeColor(change);
@@ -137,7 +143,10 @@ export default async function WorkerPage({ params }) {
       </div>
 
       <div className="mt-8">
-        <UserStatsCharts userStats={worker.stats} />
+        <UserStatsHistory
+          address={worker.userAddress}
+          workerName={worker.name}
+        />
       </div>
     </div>
   );
